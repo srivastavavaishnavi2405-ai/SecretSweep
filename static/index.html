@@ -1,0 +1,1021 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SecretSweep | Security Dashboard</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #0b1120;
+            color: #e5e7eb;
+            padding: 30px;
+        }
+
+        header {
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            color: #38bdf8;
+            font-size: 30px;
+        }
+
+        header p {
+            color: #94a3b8;
+            margin-top: 8px;
+        }
+
+        .upload-box, .card, .results, .history-section {
+            background: #172033;
+            border: 1px solid #29364d;
+            border-radius: 12px;
+            padding: 22px;
+            margin-bottom: 22px;
+        }
+
+        .upload-box h2, .results h2, .history-section h2 {
+            margin-bottom: 15px;
+        }
+
+        input[type="file"] {
+            margin: 15px 0;
+            display: block;
+        }
+
+        button {
+            background: #0284c7;
+            color: white;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+            margin: 5px 5px 5px 0;
+        }
+
+        button:hover {
+            background: #0369a1;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 18px;
+        }
+
+        .card h3 {
+            color: #94a3b8;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .card p {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .finding {
+            padding: 15px;
+            border-bottom: 1px solid #29364d;
+        }
+
+        .finding strong {
+            color: #38bdf8;
+        }
+
+        .finding p {
+            margin-top: 7px;
+            color: #cbd5e1;
+            font-size: 14px;
+        }
+
+        #status {
+            margin-top: 15px;
+            color: #38bdf8;
+        }
+
+        .critical {
+            color: #f87171;
+        }
+
+        .high {
+            color: #fb923c;
+        }
+
+        .safe {
+            color: #4ade80;
+        }
+
+select {
+    background: #0b1120;
+    color: #e5e7eb;
+    border: 1px solid #38bdf8;
+    border-radius: 7px;
+    padding: 11px;
+    margin: 10px 12px 10px 0;
+    min-width: 180px;
+}
+
+label {
+    color: #94a3b8;
+    margin-right: 8px;
+}
+
+        .history-card {
+            background: #0b1120;
+            border: 1px solid #29364d;
+            border-radius: 9px;
+            padding: 16px;
+            margin-top: 14px;
+        }
+
+        .history-card h3 {
+            color: #38bdf8;
+            margin-bottom: 10px;
+        }
+
+        .history-card p {
+            margin-top: 7px;
+            color: #cbd5e1;
+            font-size: 14px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+        }
+        .confidence-bars {
+    margin-top: 15px;
+}
+
+.confidence-bars p {
+    margin: 10px 0 5px;
+    font-weight: 600;
+}
+
+.progress {
+    width: 100%;
+    height: 10px;
+    background: #e5e7eb;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.progress div {
+    height: 100%;
+    width: 0%;
+    border-radius: 10px;
+    transition: width 0.4s ease;
+}
+
+#highBar {
+    background: #16a34a;
+}
+
+#mediumBar {
+    background: #eab308;
+}
+
+#lowBar {
+    background: #dc2626;
+}
+.stats-container {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(180px, 1fr)
+    );
+    gap: 15px;
+    margin: 20px 0;
+}
+
+.stats-container .card {
+    padding: 20px;
+    border-radius: 12px;
+    background: white;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.stats-container .card h3 {
+    font-size: 15px;
+    margin-bottom: 10px;
+}
+
+.stats-container .card p {
+    font-size: 26px;
+    font-weight: bold;
+}
+.risk-chart {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-around;
+    gap: 15px;
+    height: 220px;
+    padding: 20px 10px 5px;
+    border-bottom: 2px solid #ddd;
+}
+
+.risk-chart-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    height: 100%;
+    flex: 1;
+    gap: 6px;
+}
+
+.risk-bar {
+    width: 35px;
+    min-height: 2px;
+    max-height: 160px;
+    background: #2563eb;
+    border-radius: 6px 6px 0 0;
+}
+
+.risk-chart-item span {
+    font-weight: bold;
+    font-size: 13px;
+}
+
+.risk-chart-item small {
+    font-size: 12px;
+}
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>SecretSweep</h1>
+        <p>Repository Secret Detection & Risk Analysis Platform</p>
+    </header>
+
+    <!-- Repository Upload -->
+
+    <section class="upload-box">
+
+        <h2>Scan Repository</h2>
+
+        <p>Upload a ZIP repository to identify exposed secrets.</p>
+
+        <input type="file" id="zipFile" accept=".zip">
+
+        <button id="scanButton" onclick="scanRepository()">
+            Start Security Scan
+        </button>
+
+        <button id="jsonButton" onclick="downloadJSON()" disabled>
+            Download JSON Report
+        </button>
+
+        <button id="pdfButton" onclick="downloadPDF()" disabled>
+            Download PDF Report
+        </button>
+
+        <p id="status">Waiting for repository upload...</p>
+
+    </section>
+
+    <!-- Dashboard Cards -->
+
+    <section class="cards">
+
+        <div class="card">
+            <h3>Files Scanned</h3>
+            <p id="filesScanned">0</p>
+        </div>
+
+        <div class="card">
+            <h3>Secrets Detected</h3>
+            <p id="secretsFound">0</p>
+        </div>
+
+        <div class="card">
+            <h3>Risk Score</h3>
+            <p id="riskScore">0</p>
+        </div>
+
+        <div class="card">
+            <h3>Risk Level</h3>
+            <p id="riskLevel" class="safe">SAFE</p>
+        </div>
+        <div class="card">
+    <h3>Security Score</h3>
+    <p id="securityScore">0/100</p>
+</div>
+
+<div class="card">
+    <h3>Security Grade</h3>
+    <p id="securityGrade">-</p>
+</div>
+<div class="card">
+    <h3>High Confidence</h3>
+    <p id="highConfidence">0</p>
+</div>
+
+<div class="card">
+    <h3>Medium Confidence</h3>
+    <p id="mediumConfidence">0</p>
+</div>
+
+<div class="card">
+    <h3>Low Confidence</h3>
+    <p id="lowConfidence">0</p>
+</div>
+<div class="card">
+    <h3>Detection Confidence</h3>
+    <p id="confidenceSummary">-</p>
+</div>
+    </section>
+
+    <!-- Security Findings -->
+
+    <section class="results">
+
+        <h2>Security Findings</h2>
+
+        <div id="findings">
+            No scan results available yet.
+        </div>
+<div class="confidence-bars">
+    <p>High Confidence</p>
+    <div class="progress">
+        <div id="highBar"></div>
+    </div>
+
+    <p>Medium Confidence</p>
+    <div class="progress">
+        <div id="mediumBar"></div>
+    </div>
+
+    <p>Low Confidence</p>
+    <div class="progress">
+        <div id="lowBar"></div>
+    </div>
+</div>
+    </section>
+
+<!-- Scan Comparison -->
+
+<section class="history-section">
+
+    <h2>Scan Comparison</h2>
+
+    <p>Compare two repository scans to track security improvements.</p>
+
+    <div style="margin-top: 18px;">
+
+        <label for="oldScanSelect">Old Scan</label>
+        <select id="oldScanSelect">
+            <option value="">Select old scan</option>
+        </select>
+
+        <label for="newScanSelect">New Scan</label>
+        <select id="newScanSelect">
+            <option value="">Select new scan</option>
+        </select>
+
+        <button onclick="compareScans()">
+            Compare Scans
+        </button>
+
+    </div>
+
+    <div id="comparisonResults" style="margin-top: 20px;">
+        Select two scans to compare.
+    </div>
+
+</section>
+
+    <!-- Scan History -->
+
+    <section class="history-section">
+
+        <h2>Scan History</h2>
+
+        <button onclick="loadScanHistory()">
+            Refresh History
+        </button>
+
+        <div id="historyContainer">
+            Loading scan history...
+        </div>
+
+    </section>
+
+    <!-- JavaScript -->
+
+    <script>
+
+        let lastScanData = null;
+
+        // Repository Scanner
+
+        async function scanRepository() {
+
+            const fileInput = document.getElementById("zipFile");
+            const button = document.getElementById("scanButton");
+            const status = document.getElementById("status");
+
+            if (!fileInput.files.length) {
+                status.textContent = "Please select a ZIP file.";
+                return;
+            }
+
+            const file = fileInput.files[0];
+
+            if (!file.name.toLowerCase().endsWith(".zip")) {
+                status.textContent = "Only ZIP files are supported.";
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append("file", file);
+
+            button.disabled = true;
+            status.textContent = "Scanning repository...";
+
+            try {
+
+                const response = await fetch("/api/scan", {
+                    method: "POST",
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.detail || "Scan failed.");
+                }
+
+                lastScanData = data;
+
+                document.getElementById("jsonButton").disabled = false;
+                document.getElementById("pdfButton").disabled = false;
+
+                document.getElementById("filesScanned").textContent =
+                    data.scanned_files;
+
+                document.getElementById("secretsFound").textContent =
+                    data.total_findings;
+
+                document.getElementById("riskScore").textContent =
+                    data.risk_score;
+                    document.getElementById("securityScore").textContent =
+    data.security_score + "/100";
+
+document.getElementById("securityGrade").textContent =
+    data.security_grade;
+const confidence = data.confidence_counts || {};
+const totalConfidence =
+    (confidence.HIGH || 0) +
+    (confidence.MEDIUM || 0) +
+    (confidence.LOW || 0);
+
+const getWidth = (count) =>
+    totalConfidence === 0
+        ? 0
+        : (count / totalConfidence) * 100;
+
+document.getElementById("highBar").style.width =
+    getWidth(confidence.HIGH || 0) + "%";
+
+document.getElementById("mediumBar").style.width =
+    getWidth(confidence.MEDIUM || 0) + "%";
+
+document.getElementById("lowBar").style.width =
+    getWidth(confidence.LOW || 0) + "%";
+
+document.getElementById("confidenceSummary").textContent =
+    `HIGH: ${confidence.HIGH || 0} | MEDIUM: ${confidence.MEDIUM || 0} | LOW: ${confidence.LOW || 0}`;
+                const riskLevel = document.getElementById("riskLevel");
+
+                riskLevel.textContent = data.risk_level;
+                riskLevel.className = "";
+
+                if (data.risk_level === "CRITICAL") {
+                    riskLevel.classList.add("critical");
+                } else if (data.risk_level === "HIGH") {
+                    riskLevel.classList.add("high");
+                } else {
+                    riskLevel.classList.add("safe");
+                }
+
+                const findingsContainer =
+                    document.getElementById("findings");
+
+                findingsContainer.replaceChildren();
+
+                if (data.findings.length === 0) {
+
+                    findingsContainer.textContent =
+                        "No secrets detected. Repository looks clean.";
+
+                }
+
+                data.findings.forEach(item => {
+
+                    const finding = document.createElement("div");
+                    finding.className = "finding";
+
+                    const title = document.createElement("strong");
+
+                    title.textContent =
+                        item.type + " — " + item.severity;
+
+                    const file = document.createElement("p");
+                    file.textContent = "File: " + item.file;
+
+                    const line = document.createElement("p");
+                    line.textContent = "Line: " + item.line;
+
+                    
+const confidence = document.createElement("p");
+
+confidence.textContent =
+    "Confidence: " + (item.confidence || "N/A");
+
+const preview = document.createElement("p");
+
+preview.textContent =
+    "Masked value: " + item.preview;
+
+finding.append(
+    title,
+    file,
+    line,
+    confidence,
+    preview
+);
+
+
+                    findingsContainer.appendChild(finding);
+
+                });
+                // Security Recommendations
+
+const recommendationBox = document.createElement("div");
+recommendationBox.className = "finding";
+
+const recommendationTitle = document.createElement("strong");
+recommendationTitle.textContent = "Security Recommendations";
+
+recommendationBox.appendChild(recommendationTitle);
+
+data.recommendations.forEach(item => {
+    const paragraph = document.createElement("p");
+    paragraph.textContent = "• " + item;
+    recommendationBox.appendChild(paragraph);
+});
+
+findingsContainer.appendChild(recommendationBox);
+
+                status.textContent = "Scan completed successfully.";
+
+                // Refresh history after successful scan
+                await loadScanHistory();
+
+            } catch (error) {
+
+                status.textContent = "Error: " + error.message;
+
+            } finally {
+
+                button.disabled = false;
+
+            }
+        }
+
+        // JSON Report Download
+
+        function downloadJSON() {
+
+            if (!lastScanData) {
+                alert("Please scan a repository first.");
+                return;
+            }
+
+            const report = {
+                project: "SecretSweep",
+                generated_at: new Date().toISOString(),
+                scan_results: lastScanData
+            };
+
+            const blob = new Blob(
+                [JSON.stringify(report, null, 4)],
+                { type: "application/json" }
+            );
+
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement("a");
+
+            link.href = url;
+            link.download = "secretsweep-report.json";
+
+            link.click();
+
+            URL.revokeObjectURL(url);
+        }
+
+        // PDF Report Download
+
+        async function downloadPDF() {
+
+            if (!lastScanData) {
+                alert("Please scan a repository first.");
+                return;
+            }
+
+            try {
+
+                const response = await fetch("/api/report/pdf", {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify(lastScanData)
+                });
+
+                if (!response.ok) {
+                    throw new Error("PDF generation failed");
+                }
+
+                const blob = await response.blob();
+
+                const url = URL.createObjectURL(blob);
+
+                const link = document.createElement("a");
+
+                link.href = url;
+                link.download = "secretsweep-report.pdf";
+
+                link.click();
+
+                URL.revokeObjectURL(url);
+
+            } catch (error) {
+
+                alert("Could not download PDF report.");
+                console.error(error);
+
+            }
+        }
+
+        // Scan History
+
+        async function loadScanHistory() {
+
+            const container =
+                document.getElementById("historyContainer");
+
+            container.innerHTML = "Loading...";
+
+            try {
+
+                const response = await fetch("/api/history");
+
+                if (!response.ok) {
+                    throw new Error("Failed to load history");
+                }
+
+                const history = await response.json();
+                // Scan Analytics
+
+const totalScans = history.length;
+
+const totalFiles = history.reduce(
+    (sum, scan) => sum + scan.scanned_files, 0
+);
+
+const totalFindings = history.reduce(
+    (sum, scan) => sum + scan.total_findings, 0
+);
+
+const averageRisk = totalScans
+    ? (
+        history.reduce((sum, scan) => sum + scan.risk_score, 0)
+        / totalScans
+      ).toFixed(1)
+    : 0;
+
+let statsContainer = document.getElementById("scanStats");
+
+if (!statsContainer) {
+    statsContainer = document.createElement("div");
+    statsContainer.id = "scanStats";
+    statsContainer.className = "stats-container";
+
+    container.parentNode.insertBefore(
+        statsContainer,
+        container
+    );
+}
+
+statsContainer.replaceChildren();
+
+const stats = [
+    ["Total Scans", totalScans],
+    ["Files Scanned", totalFiles],
+    ["Secrets Detected", totalFindings],
+    ["Average Risk Score", averageRisk]
+];
+
+stats.forEach(([label, value]) => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const heading = document.createElement("h3");
+    heading.textContent = label;
+
+    const number = document.createElement("p");
+    number.textContent = value;
+
+    card.append(heading, number);
+    statsContainer.appendChild(card);
+});
+// Risk Trend Analytics
+
+let trendContainer = document.getElementById("riskTrend");
+
+if (!trendContainer) {
+    trendContainer = document.createElement("div");
+    trendContainer.id = "riskTrend";
+    trendContainer.className = "card";
+
+    statsContainer.after(trendContainer);
+}
+
+trendContainer.replaceChildren();
+
+const trendTitle = document.createElement("h3");
+trendTitle.textContent = "Risk Score Trend";
+
+trendContainer.appendChild(trendTitle);
+
+const recentScans = history.slice(0, 7).reverse();
+
+const chart = document.createElement("div");
+chart.className = "risk-chart";
+
+recentScans.forEach(scan => {
+    const item = document.createElement("div");
+    item.className = "risk-chart-item";
+
+    const bar = document.createElement("div");
+    bar.className = "risk-bar";
+    bar.style.height = Math.max(scan.risk_score, 2) + "%";
+
+    const value = document.createElement("span");
+    value.textContent = scan.risk_score;
+
+    const label = document.createElement("small");
+    label.textContent = "#" + scan.id;
+
+    item.append(value, bar, label);
+    chart.appendChild(item);
+});
+
+trendContainer.appendChild(chart);
+
+// Populate Scan Comparison Dropdowns
+
+const oldSelect = document.getElementById("oldScanSelect");
+const newSelect = document.getElementById("newScanSelect");
+
+oldSelect.replaceChildren();
+newSelect.replaceChildren();
+
+const oldDefault = document.createElement("option");
+oldDefault.value = "";
+oldDefault.textContent = "Select old scan";
+oldSelect.appendChild(oldDefault);
+
+const newDefault = document.createElement("option");
+newDefault.value = "";
+newDefault.textContent = "Select new scan";
+newSelect.appendChild(newDefault);
+
+history.forEach(scan => {
+    const oldOption = document.createElement("option");
+    oldOption.value = scan.id;
+    oldOption.textContent = "Scan #" + scan.id;
+    oldSelect.appendChild(oldOption);
+
+    const newOption = document.createElement("option");
+    newOption.value = scan.id;
+    newOption.textContent = "Scan #" + scan.id;
+    newSelect.appendChild(newOption);
+});
+
+
+                if (history.length === 0) {
+
+                    container.innerHTML = "<p>No scans found.</p>";
+                    return;
+
+                }
+
+                container.replaceChildren();
+
+                history.forEach(scan => {
+
+                    const card = document.createElement("div");
+
+                    card.className = "history-card";
+
+                    const title = document.createElement("h3");
+                    title.textContent = "Scan #" + scan.id;
+
+                    const date = document.createElement("p");
+                    date.textContent =
+                        "Date: " +
+                        new Date(scan.scanned_at).toLocaleString();
+
+                    const files = document.createElement("p");
+                    files.textContent =
+                        "Files Scanned: " + scan.scanned_files;
+
+                    const findings = document.createElement("p");
+                    findings.textContent =
+                        "Total Findings: " + scan.total_findings;
+
+                    const score = document.createElement("p");
+                    score.textContent =
+                        "Risk Score: " + scan.risk_score;
+
+                    const risk = document.createElement("p");
+                    risk.textContent =
+                        "Risk Level: " + scan.risk_level;
+
+                    const status = document.createElement("p");
+                    status.textContent =
+                        "Status: " + scan.status;
+
+                    card.append(
+                        title,
+                        date,
+                        files,
+                        findings,
+                        score,
+                        risk,
+                        status
+                    );
+
+                    container.appendChild(card);
+
+                });
+
+            } catch (error) {
+
+                container.textContent =
+                    "Could not load scan history.";
+
+                console.error(error);
+
+            }
+        }
+
+        // Load history when dashboard opens
+
+        document.addEventListener("DOMContentLoaded", () => {
+            loadScanHistory();
+        });
+
+// Scan Comparison
+
+async function compareScans() {
+
+    const oldId = document.getElementById("oldScanSelect").value;
+    const newId = document.getElementById("newScanSelect").value;
+
+    const results = document.getElementById("comparisonResults");
+
+    if (!oldId || !newId) {
+        results.textContent = "Please select both scans.";
+        return;
+    }
+
+    if (oldId === newId) {
+        results.textContent = "Please select two different scans.";
+        return;
+    }
+
+    results.textContent = "Comparing scans...";
+
+    try {
+
+        const response = await fetch(
+            `/api/compare/${oldId}/${newId}`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.detail || "Comparison failed.");
+        }
+
+        results.replaceChildren();
+
+        const summary = document.createElement("div");
+        summary.className = "cards";
+
+        const metrics = [
+            ["New Findings", data.new_findings],
+            ["Resolved Findings", data.resolved_findings],
+            ["Remaining Findings", data.remaining_findings],
+            ["Security Score Change",
+                (data.security_score_change > 0 ? "+" : "") +
+                data.security_score_change]
+        ];
+
+        metrics.forEach(([label, value]) => {
+
+            const card = document.createElement("div");
+            card.className = "card";
+
+            const heading = document.createElement("h3");
+            heading.textContent = label;
+
+            const number = document.createElement("p");
+            number.textContent = value;
+
+            card.append(heading, number);
+            summary.appendChild(card);
+
+        });
+
+        results.appendChild(summary);
+
+        ["new", "resolved", "remaining"].forEach(category => {
+
+            const heading = document.createElement("h3");
+            heading.style.marginTop = "20px";
+            heading.textContent =
+                category.charAt(0).toUpperCase() + category.slice(1) +
+                " Findings";
+
+            results.appendChild(heading);
+
+            const items = data.details[category];
+
+            if (items.length === 0) {
+                const message = document.createElement("p");
+                message.textContent = "No findings.";
+                results.appendChild(message);
+                return;
+            }
+
+            items.forEach(item => {
+
+                const entry = document.createElement("div");
+                entry.className = "finding";
+
+                const title = document.createElement("strong");
+                title.textContent =
+                    item.type + " — " + item.severity;
+
+                const file = document.createElement("p");
+                file.textContent = "File: " + item.file;
+
+                const line = document.createElement("p");
+                line.textContent = "Line: " + item.line;
+
+                entry.append(title, file, line);
+                results.appendChild(entry);
+
+            });
+
+        });
+
+    } catch (error) {
+
+        results.textContent = "Error: " + error.message;
+
+    }
+}
+
+    </script>
+
+</body>
+</html>
