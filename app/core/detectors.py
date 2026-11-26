@@ -69,8 +69,15 @@ PLACEHOLDER_VALUES = {
     "none"
 }
 
-
 def mask_secret(value):
+    assignment_match = re.search(
+        r"""[:=]\s*(['"])(.*?)\1""",
+        value
+    )
+
+    if assignment_match:
+        value = assignment_match.group(2)
+
     if len(value) <= 8:
         return "*" * len(value)
 

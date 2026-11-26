@@ -6,3 +6,5 @@ sqlalchemy
 reportlab
 pytest
 httpx
+PyJWT[crypto]
+python-dotenv
